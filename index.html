@@ -1,0 +1,1226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elefen · Conversa</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5ef;
+  --paper: #fff;
+  --ink: #20352e;
+  --mut: #65756c;
+  --green: #236c55;
+  --line: #d9e0d8;
+  --soft: #e9f1e9;
+  --bad: #a23a34;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px 14px 40px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.flag {
+  width: 43px;
+  height: 43px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  transform: rotate(-8deg);
+  background: linear-gradient(
+    to bottom,
+    #267ac1 0% 20%,
+    #348b58 20% 40%,
+    #f2d339 40% 60%,
+    #f09a39 60% 80%,
+    #d14a4c 80% 100%
+  );
+}
+h1,h2,h3,p { margin: 0; }
+h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.sub,.mut {
+  color: var(--mut);
+  font-size: 13px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--mut);
+}
+button,input,select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 12px 14px;
+  font-weight: 650;
+}
+button:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--green);
+}
+button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+button.primary {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+button.good {
+  background: #e1f0e4;
+  border-color: #77a98a;
+}
+button.bad {
+  background: #fae8e5;
+  border-color: #cc8f86;
+}
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline: 3px solid #6aab90;
+  outline-offset: 2px;
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+}
+nav button {
+  padding: 11px 3px;
+  font-size: 13px;
+}
+nav button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 19px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 30px #183c2610;
+}
+.controls {
+  display: grid;
+  grid-template-columns: 2fr 1.3fr 1fr;
+  gap: 10px;
+}
+.controls label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--mut);
+  margin-bottom: 5px;
+}
+input,select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.stat {
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 12px;
+}
+.stat b {
+  display: block;
+  font-size: 23px;
+}
+.bar {
+  height: 6px;
+  background: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width .2s;
+}
+.card {
+  min-height: 225px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 25px 10px;
+}
+.prompt {
+  font: 600 clamp(24px,5vw,38px)/1.25 Georgia,serif;
+  overflow-wrap: anywhere;
+}
+.answer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--green);
+  font: 600 clamp(20px,4vw,31px)/1.3 Georgia,serif;
+}
+.row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.row > * { flex: 1; }
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.choices button {
+  min-height: 60px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.feedback {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--soft);
+}
+.feedback.wrong {
+  background: #fae8e5;
+  color: var(--bad);
+}
+.foot,.footer {
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 14px;
+}
+.footer { text-align: center; }
+.footer a { color: var(--green); }
+.hidden { display: none !important; }
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.entry b { color: var(--green); }
+.entry small {
+  display: block;
+  color: var(--mut);
+}
+.refhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0;
+}
+.night {
+  color-scheme: dark;
+  --bg: #19241f;
+  --paper: #23332c;
+  --ink: #e7efe7;
+  --mut: #aabcb0;
+  --green: #63b99a;
+  --line: #405448;
+  --soft: #2e4438;
+  --bad: #ffb6ad;
+}
+.night button.primary { color: #10291d; }
+.night button.good { background: #274e38; }
+.night button.bad,.night .feedback.wrong {
+  background: #573430;
+}
+@media(max-width:560px) {
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .controls > div:first-child {
+    grid-column: span 2;
+  }
+  .panel { padding: 15px; }
+  .choices { grid-template-columns: 1fr; }
+  .stat { padding: 9px; }
+  .stat b { font-size: 19px; }
+  h1 { font-size: 24px; }
+  .entry { font-size: 14px; }
+  nav button { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div class="brand">
+    <div class="flag"></div>
+    <div>
+      <h1>Elefen · Conversa</h1>
+      <p class="sub">Parolas e espresas per conversa natural</p>
+    </div>
+  </div>
+  <button id="theme" aria-label="Toggle dark mode">☾</button>
+</header>
+
+<nav>
+  <button data-mode="flash" class="active">Flashcards</button>
+  <button data-mode="choice">Quiz</button>
+  <button data-mode="type">Typing</button>
+  <button data-mode="ref">Reference</button>
+</nav>
+
+<section class="panel">
+  <div class="controls">
+    <div>
+      <label for="cat">Section</label>
+      <select id="cat"></select>
+    </div>
+    <div id="dirwrap">
+      <label for="dir">Direction</label>
+      <select id="dir">
+        <option value="en">English → Elefen</option>
+        <option value="lf">Elefen → English</option>
+        <option value="mix">Mixed</option>
+      </select>
+    </div>
+    <div id="scopewrap">
+      <label for="scope">Study set</label>
+      <select id="scope">
+        <option value="all">All entries</option>
+        <option value="miss">Mistakes only</option>
+        <option value="new">Unstudied</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="eyebrow">Studied</span>
+      <b id="studied">0</b>
+    </div>
+    <div class="stat">
+      <span class="eyebrow">Known</span>
+      <b id="known">0</b>
+    </div>
+    <div class="stat">
+      <span class="eyebrow">To review</span>
+      <b id="missed">0</b>
+    </div>
+  </div>
+
+  <div id="sessionbar">
+    <div class="row">
+      <span id="progress" class="mut"></span>
+      <span id="score" class="mut" style="text-align:right"></span>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+  </div>
+</section>
+
+<section class="panel" id="study">
+  <div class="row">
+    <span id="category" class="eyebrow"></span>
+    <span id="source" class="mut" style="text-align:right"></span>
+  </div>
+
+  <div class="card">
+    <span id="language" class="eyebrow"></span>
+    <div id="prompt" class="prompt"></div>
+    <div id="answer" class="answer hidden"></div>
+  </div>
+
+  <div id="flashControls">
+    <button id="reveal" class="primary" style="width:100%">
+      Reveal answer
+    </button>
+    <div class="row hidden" id="rate">
+      <button id="again" class="bad">✕ Review again</button>
+      <button id="got" class="good">✓ I knew it</button>
+    </div>
+  </div>
+
+  <div id="choiceControls" class="choices hidden"></div>
+
+  <div id="typeControls" class="hidden">
+    <form id="typeform" class="row">
+      <input id="typed"
+        placeholder="Type your answer…"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        style="flex:3">
+      <button id="check" class="primary" type="submit">Check</button>
+    </form>
+    <button id="skip" style="margin-top:9px;width:100%">
+      Show answer
+    </button>
+  </div>
+
+  <div id="feedback" class="feedback hidden" role="status"></div>
+
+  <div id="nextrow" class="row hidden">
+    <button id="override">Accept my answer</button>
+    <button id="next" class="primary">Next →</button>
+  </div>
+
+  <p id="hint" class="foot"></p>
+</section>
+
+<section id="reference" class="panel hidden">
+  <label for="search" class="eyebrow">Search both languages</label>
+  <input id="search"
+    placeholder="Search: anyway, an tal, because…"
+    style="margin-top:7px">
+  <div class="refhead">
+    <h3>Vocabulary</h3>
+    <span id="refcount" class="mut"></span>
+  </div>
+  <div id="entries"></div>
+</section>
+
+<div class="row">
+  <button id="restart">Shuffle / restart</button>
+  <button id="reset">Reset progress</button>
+</div>
+
+<p class="footer" id="storage"></p>
+<p class="footer">
+  Based on the 12-page Conversational Vocabulary Master List.
+  Not every usage has been independently verified.
+  <a href="https://elefen.org/" target="_blank" rel="noopener">
+    Official Elefen resources
+  </a>
+</p>
+</main>
+
+<script>
+
+/* VOCABULARY DATABASE */
+
+const raw = `
+@Emphasis and degree|2
+Even|an
+Not even|an no
+Even more|an plu
+Even less|an min
+So (degree)|tan
+Very|multe
+Really / truly|vera
+Too / excessively|tro
+Too much / too many|tro multe
+Almost / nearly|cuasi
+Barely / hardly|apena
+Only / just|sola
+Merely|mera
+Simply|simple
+Exactly / precisely|esata
+More|plu
+Less|min
+Slightly / a little|pico
+A little (quantity)|poca
+Somewhat / rather|alga
+Extremely|estrema
+Completely|completa
+Absolutely|asoluta
+Totally|total
+Entirely|intera
+Partially|partal
+Enough / sufficiently|bastante
+Not at all|tota no
+More and more|sempre plu
+Especially|spesial
+Mainly|xef
+@Time and frequency|3
+Still|ancora
+Already|ja
+Not yet|ancora no
+No longer / not anymore|no plu
+Again|denova
+Always|sempre
+Never|nunca
+Sometimes|a veses
+Occasionally|aora e alora
+From time to time|de ves a ves
+Rarely|rara / a veses rara
+Often / frequently|frecuente
+Usually|usual
+Normally|normal
+Now|aora
+Right now|aora mesma
+Then (at that time)|alora
+Then (next action)|poi
+Afterwards|a pos
+Later|plu tarda
+Beforehand|a ante
+Previously|pasada
+Recently / lately|resente
+Immediately|direta
+Without delay|sin retarda
+Suddenly|subita
+Gradually|gradal
+Temporarily|tempora
+Soon|pronto
+Before long|pos breve
+Meanwhile|entretempo
+At the same time|a la mesma tempo
+Eventually|a fini
+Finally|final
+So far|asta aora
+From now on|de aora
+As soon as possible|la plu pronto
+@Connecting thoughts and ideas|4
+Also / too|ance
+Me too|ance me
+And|e
+Or|o
+But|ma
+Because / since|car
+Therefore / so|donce
+Thus / in this way|tal
+So that|afin
+Even so / nevertheless|an tal
+But still / and yet|ma ancora
+However / by contrast|par contrasta
+Furthermore / moreover|en ajunta
+In addition to|en ajunta a
+Instead|en loca
+Instead of|en loca de
+Otherwise|si no
+In another way|en otra modo
+Because of|par causa de
+In that case|en acel caso / alora
+In any case / anyway|en cualce caso
+One way or another|tal o no
+By the way|en pasa
+In fact|en fato
+In reality / actually|en realia
+In effect|en efeto
+After all|an pos tota
+On the other hand|a la otra lado
+For example|per esemplo
+In other words / I mean|per dise
+According to|longo
+As for / regarding|regardante
+Concerning|consernante
+As well as|como ance
+@Conditions and subordinate clauses|5
+If|si
+Whether|esce
+Even if|an si
+Even though / although|an con ce
+Even when|an cuando
+Despite / in spite of|an con
+Despite something having happened|an pos
+Unless|estra si
+Except|estra
+Except when|estra cuando
+Provided that / only if|sola si
+In case|en caso ce
+Just in case|per caso
+In case (as a precaution)|per caso ce
+As long as (duration)|tra ce
+As soon as|pronto cuando
+Whenever|sempre cuando
+Wherever|sempre do
+Whoever|cualcun ci
+Whatever|cualce cosa cual
+However (in whatever way)|sempre como
+While|en cuando
+Whereas|contra ce
+Until|asta
+Until something happens|asta ce
+Before something happens|ante ce
+After something happens|pos ce
+As if / as though|como si
+In order to|per
+Regardless of|sin depende de
+Considering that|considerante ce
+What if…?|e si
+@Certainty, opinion and attitude|6
+Maybe / perhaps|cisa
+Possibly|posible
+Probably|probable
+Certainly / definitely|serta
+Indeed / really|bien
+Without a doubt|sin duta
+Apparently|parente
+Obviously|evidente
+Clearly|clar
+Naturally / of course|natural
+Understandably|comprendable
+Fortunately|fortunosa
+Unfortunately|regretable
+Hopefully|esperable
+Surprisingly|surprendente
+Sincerely|sinsera
+To be honest|per es onesta
+Generally / in general|jeneral
+Commonly|comun
+For the most part|per la plu
+Necessarily|nesesada
+Not necessarily|no sempre
+Preferably|plu bon
+Essentially|esensal
+Basically|a radis
+Ultimately|ultima
+To some extent|a alga grado
+It could be that…|lo pote es ce
+@Manner, quantity and circumstances|7
+Somehow|en alga modo
+In any way|en cualce modo
+In this manner|en esta modo
+Approximately|aprosima
+About (quantity)|sirca
+More or less|plu o min
+At least|a la min
+At most|a la plu
+In total|en soma
+Together|en junta
+Separately|separada
+Alone / by oneself|solitar
+Equally|egal
+Similarly|simil
+On purpose|volente
+Accidentally / by chance|acaso
+Without exception|sin eseta
+Somewhere|en alga loca
+Anywhere|en cualce loca
+Everywhere|en cada loca
+Nowhere|en no loca
+For now|per aora
+For a while|per alga tempo
+At any time|a cualce ves
+Every time|a cada ves
+Every day|a cada dia
+@Conversational reactions|8
+Well…|bon
+So… / Well then…|alora
+Okay|oce
+Yes|si
+No|no
+Really?|esce si
+Absolutely not|vera no
+Oh well|ma bon
+Never mind|lo no importa
+Forget it|oblida lo
+No problem|no problem
+Excuse me / sorry|pardona
+What a shame|tan triste
+Congratulations|lodas
+Please / you're welcome|per favore
+Thank you|grasias
+@English words with multiple equivalents|9
+I just want to sleep.|Me sola vole dormi.
+It's just a joke.|Lo es mera un broma.
+I just arrived.|Me veni de ariva.
+That's just what I want.|Acel es esata lo cual me vole.
+I barely had time.|Me ia apena ave tempo.
+I'm so tired.|Me es tan fatigada.
+I'm tired, so I'll sleep.|Me es fatigada, donce me va dormi.
+So, what do you think?|Alora, cosa tu pensa?
+Even so…|An tal…
+So that you understand.|Afin tu comprende.
+I'm still waiting.|Me espeta ancora.
+I still haven't eaten.|Me ancora no ia come.
+Still more difficult.|An plu difisil.
+But still…|Ma ancora…
+Still, I'll go.|An tal, me va vade.
+@English words with multiple equivalents|10
+Nevertheless; returning to a subject (anyway)|An tal
+In any case; regardless (anyway)|En cualce caso
+One way or another (anyway)|Tal o no
+Rather tired, rather difficult (rather)|Alga
+Preferably (rather)|Plu bon
+Rather than doing something else (rather)|En loca de
+At that time; in that case (then)|Alora
+Next in a sequence (then)|Poi
+Afterwards (then)|A pos
+Consequently (then)|Donce
+@The AN family|11
+Even|an
+Not even|an no
+Even more|an plu
+Even less|an min
+Even if|an si
+Even so|an tal
+Even when|an cuando
+Despite / even with|an con
+Even after / despite|an pos
+After all / despite everything|an con tota
+After all|an pos tota
+@Essential 25|12
+even|an
+also|ance
+still|ancora
+even so|an tal
+even if|an si
+so|tan
+therefore|donce
+so that|afin
+already|ja
+almost|cuasi
+barely|apena
+maybe|cisa
+only|sola
+merely|mera
+indeed|bien
+exactly|esata
+then|alora
+next|poi
+again|denova
+at least|a la min
+no longer|no plu
+actually|en realia
+by the way|en pasa
+not yet|ancora no
+instead|en loca
+`;
+
+const DATA = [];
+let cat = "", page = 0;
+
+raw.trim().split("\n").forEach(line => {
+  if (line.startsWith("@")) {
+    const p = line.slice(1).split("|");
+    cat = p[0];
+    page = Number(p[1]);
+  } else if (line.includes("|")) {
+    const [en,lf] = line.split("|");
+    DATA.push({id:DATA.length,en,lf,cat,page});
+  }
+});
+
+/* STUDY ENGINE */
+
+const $ = id => document.getElementById(id);
+const show = (id,yes) =>
+  $(id).classList.toggle("hidden",!yes);
+
+const key = "elefen-conversa-v1";
+let state = {};
+let persisted = true;
+
+try {
+  state = JSON.parse(localStorage.getItem(key) || "{}") || {};
+} catch(e) {
+  persisted = false;
+}
+
+let records = state.records || {};
+let mode = "flash";
+let deck = [];
+let idx = 0;
+let right = 0;
+let answered = 0;
+let current = null;
+let direction = "en";
+let graded = false;
+let revealed = false;
+
+function option(value,text) {
+  const o = document.createElement("option");
+  o.value = value;
+  o.textContent = text;
+  return o;
+}
+
+$("cat").append(option("all","All sections"));
+
+[...new Set(DATA.map(d => d.cat))].forEach(c => {
+  $("cat").append(option(c,c));
+});
+
+$("cat").value = "Essential 25";
+
+function save() {
+  try {
+    localStorage.setItem(key,JSON.stringify({
+      records,
+      night:document.body.classList.contains("night")
+    }));
+  } catch(e) {
+    persisted = false;
+  }
+
+  $("storage").textContent = persisted
+    ? "Progress is stored in this browser on this device."
+    : "Storage unavailable. Progress lasts until you close this page.";
+}
+
+if(state.night) {
+  document.body.classList.add("night");
+}
+
+$("theme").onclick = () => {
+  document.body.classList.toggle("night");
+  save();
+};
+
+function shuffle(array) {
+  const a = [...array];
+
+  for(let i=a.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+
+  return a;
+}
+
+function normalize(s) {
+  return s.toLowerCase()
+    .normalize("NFKC")
+    .replace(/[’‘]/g,"'")
+    .replace(/…/g,"")
+    .replace(/[.!?,;:]+$/g,"")
+    .trim()
+    .replace(/\s+/g," ");
+}
+
+const parts = s =>
+  [s,...s.split(/\s+\/\s+/)].map(normalize);
+
+const overlaps = (a,b) =>
+  a.some(x => b.includes(x));
+
+function selected() {
+  return DATA.filter(d =>
+    $("cat").value === "all" ||
+    d.cat === $("cat").value
+  );
+}
+
+function getPool() {
+  return selected().filter(d => {
+    const scope = $("scope").value;
+
+    if(scope === "miss") {
+      return records[d.id]?.last === false;
+    }
+
+    if(scope === "new") {
+      return !records[d.id];
+    }
+
+    return true;
+  });
+}
+
+function stats() {
+  const all = selected();
+  const seen = all.filter(d => records[d.id]);
+  const known = seen.filter(d => records[d.id].last);
+
+  $("studied").textContent = seen.length+"/"+all.length;
+  $("known").textContent = known.length;
+  $("missed").textContent = seen.length-known.length;
+}
+
+function progress() {
+  stats();
+
+  $("progress").textContent = deck.length
+    ? Math.min(idx+1,deck.length)+" / "+deck.length+" cards"
+    : "No cards";
+
+  $("score").textContent = answered
+    ? right+"/"+answered+" correct · "+
+      Math.round(100*right/answered)+"%"
+    : "Session score —";
+
+  $("fill").style.width = (
+    deck.length
+      ? Math.min(100,100*answered/deck.length)
+      : 0
+  )+"%";
+}
+
+function setMode(m) {
+  mode = m;
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.toggle("active",b.dataset.mode === m);
+  });
+
+  show("study",m !== "ref");
+  show("reference",m === "ref");
+  show("scopewrap",m !== "ref");
+  show("dirwrap",m !== "ref");
+  show("sessionbar",m !== "ref");
+  show("restart",m !== "ref");
+
+  if(m === "ref") {
+    renderRef();
+    stats();
+  } else {
+    start();
+  }
+}
+
+function start() {
+  deck = shuffle(getPool());
+  idx = 0;
+  right = 0;
+  answered = 0;
+  render();
+}
+
+function getAnswer(d) {
+  return d[direction === "en" ? "lf" : "en"];
+}
+
+function accepted(d) {
+  const target = getAnswer(d);
+  const prompt = d[direction];
+  const out = parts(target);
+
+  for(const x of DATA) {
+    if(normalize(x[direction]) === normalize(prompt)) {
+      out.push(...parts(getAnswer(x)));
+    }
+  }
+
+  return [...new Set(out)];
+}
+
+function render() {
+  current = deck[idx] || null;
+  graded = false;
+  revealed = false;
+
+  [
+    "feedback",
+    "nextrow",
+    "rate",
+    "answer",
+    "flashControls",
+    "choiceControls",
+    "typeControls"
+  ].forEach(id => show(id,false));
+
+  $("typed").value = "";
+  $("typed").disabled = false;
+  $("check").disabled = false;
+  $("skip").disabled = false;
+  $("reveal").disabled = false;
+
+  progress();
+
+  if(!current) {
+    $("category").textContent = "Session";
+    $("source").textContent = "";
+    $("language").textContent = "";
+
+    $("prompt").textContent = deck.length
+      ? "Session complete!"
+      : "No matching cards";
+
+    $("answer").textContent = deck.length
+      ? right+" of "+answered+" correct. Review mistakes or restart."
+      : "Choose another section or study set.";
+
+    show("answer",true);
+    $("hint").textContent = "Use Shuffle / restart to begin again.";
+    return;
+  }
+
+  direction = $("dir").value === "mix"
+    ? (Math.random()<.5 ? "en" : "lf")
+    : $("dir").value;
+
+  $("category").textContent = current.cat;
+  $("source").textContent = "PDF p. "+current.page;
+
+  $("language").textContent = direction === "en"
+    ? "English → Elefen"
+    : "Elefen → English";
+
+  $("prompt").textContent = current[direction];
+  $("answer").textContent = getAnswer(current);
+
+  if(mode === "flash") {
+    $("hint").textContent =
+      "Think of the answer before revealing it.";
+    show("flashControls",true);
+    show("reveal",true);
+
+  } else if(mode === "choice") {
+
+    $("hint").textContent =
+      "Choose the best answer from the vocabulary guide.";
+
+    show("choiceControls",true);
+
+    const correct = getAnswer(current);
+    const ok = accepted(current);
+    const choices = [correct];
+    const pool = shuffle(selected()).concat(shuffle(DATA));
+
+    for(const d of pool) {
+      const a = getAnswer(d);
+
+      if(
+        !overlaps(parts(a),ok) &&
+        !choices.some(c => overlaps(parts(c),parts(a)))
+      ) {
+        choices.push(a);
+      }
+
+      if(choices.length === 4) break;
+    }
+
+    const box = $("choiceControls");
+    box.replaceChildren();
+
+    shuffle(choices).forEach((a,i) => {
+      const b = document.createElement("button");
+      b.textContent = (i+1)+". "+a;
+      b.dataset.answer = a;
+      b.onclick = () => grade(a === correct,a);
+      box.append(b);
+    });
+
+  } else {
+    $("hint").textContent =
+      "Type your answer. Valid alternatives can be accepted manually.";
+
+    show("typeControls",true);
+  }
+}
+
+function reveal() {
+  if(!current || revealed || graded) return;
+
+  revealed = true;
+
+  show("answer",true);
+  show("reveal",false);
+  show("rate",true);
+}
+
+function grade(ok,guess="") {
+  if(graded || !current) return;
+
+  graded = true;
+
+  const previous = records[current.id] || {};
+
+  records[current.id] = {
+    last:ok,
+    attempts:(previous.attempts || 0)+1,
+    correct:(previous.correct || 0)+(ok ? 1 : 0)
+  };
+
+  answered++;
+
+  if(ok) right++;
+
+  save();
+  progress();
+
+  show("answer",true);
+
+  if(mode === "flash") {
+    show("rate",false);
+    advance();
+    return;
+  }
+
+  if(mode === "choice") {
+    [...$("choiceControls").children].forEach(b => {
+      b.disabled = true;
+
+      if(b.dataset.answer === getAnswer(current)) {
+        b.classList.add("good");
+      } else if(b.dataset.answer === guess) {
+        b.classList.add("bad");
+      }
+    });
+
+  } else {
+    $("typed").disabled = true;
+    $("check").disabled = true;
+    $("skip").disabled = true;
+  }
+
+  const feedback = $("feedback");
+  feedback.classList.toggle("wrong",!ok);
+
+  feedback.textContent = ok
+    ? "Coreta! Correct!"
+    : guess
+      ? "Guide answer: "+getAnswer(current)+
+        ". Your answer: "+guess
+      : "Guide answer: "+getAnswer(current);
+
+  show("feedback",true);
+  show("nextrow",true);
+  show("override",mode === "type" && !ok && guess.length>0);
+}
+
+function advance() {
+  idx++;
+  render();
+}
+
+$("reveal").onclick = reveal;
+$("again").onclick = () => grade(false);
+$("got").onclick = () => grade(true);
+$("next").onclick = advance;
+
+$("override").onclick = () => {
+  if(!current || !graded || records[current.id].last) return;
+
+  records[current.id].last = true;
+  records[current.id].correct++;
+  right++;
+
+  save();
+  progress();
+
+  $("feedback").classList.remove("wrong");
+  $("feedback").textContent = "Accepted by you. Marked correct.";
+  show("override",false);
+};
+
+$("typeform").onsubmit = e => {
+  e.preventDefault();
+
+  if(!current || graded) return;
+
+  const a = $("typed").value.trim();
+
+  if(a) {
+    grade(accepted(current).includes(normalize(a)),a);
+  }
+};
+
+$("skip").onclick = () => grade(false);
+$("restart").onclick = start;
+
+$("reset").onclick = () => {
+  if(confirm("Clear all saved study progress on this device?")) {
+    records = {};
+    save();
+
+    if(mode === "ref") {
+      stats();
+    } else {
+      start();
+    }
+  }
+};
+
+function renderRef() {
+  const q = normalize($("search").value);
+
+  const list = selected().filter(d =>
+    !q || normalize(d.en+" "+d.lf+" "+d.cat).includes(q)
+  );
+
+  $("entries").replaceChildren();
+  $("refcount").textContent = list.length+" entries";
+
+  for(const d of list) {
+    const row = document.createElement("div");
+    row.className = "entry";
+
+    const a = document.createElement("span");
+    const b = document.createElement("b");
+    const small = document.createElement("small");
+
+    a.textContent = d.en;
+    b.textContent = d.lf;
+    small.textContent = d.cat+" · p. "+d.page;
+
+    a.append(small);
+    row.append(a,b);
+
+    $("entries").append(row);
+  }
+}
+
+$("search").oninput = renderRef;
+
+["cat","dir","scope"].forEach(id => {
+  $(id).onchange = () => {
+    if(mode === "ref") {
+      renderRef();
+      stats();
+    } else {
+      start();
+    }
+  };
+});
+
+document.querySelectorAll("nav button").forEach(b => {
+  b.onclick = () => setMode(b.dataset.mode);
+});
+
+document.addEventListener("keydown",e => {
+  if(
+    e.target.closest("input,select,button,textarea") ||
+    mode === "ref" ||
+    !current
+  ) return;
+
+  if(mode === "flash") {
+    if(e.code === "Space") {
+      e.preventDefault();
+      reveal();
+    } else if(revealed && !graded && e.key === "1") {
+      grade(false);
+    } else if(revealed && !graded && e.key === "2") {
+      grade(true);
+    }
+  } else if(mode === "choice" && !graded && /^[1-4]$/.test(e.key)) {
+    $("choiceControls").children[Number(e.key)-1]?.click();
+  } else if(graded && e.key === "Enter") {
+    advance();
+  }
+});
+
+save();
+start();
+
+</script>
+</body>
+</html>
