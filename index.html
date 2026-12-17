@@ -1,1226 +1,477 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elefen · Conversa</title>
-<style>
-:root {
-  color-scheme: light;
-  --bg: #f6f5ef;
-  --paper: #fff;
-  --ink: #20352e;
-  --mut: #65756c;
-  --green: #236c55;
-  --line: #d9e0d8;
-  --soft: #e9f1e9;
-  --bad: #a23a34;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.5 system-ui, sans-serif;
-}
-main {
-  max-width: 850px;
-  margin: auto;
-  padding: 20px 14px 40px;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.flag {
-  width: 43px;
-  height: 43px;
-  border-radius: 9px;
-  flex-shrink: 0;
-  transform: rotate(-8deg);
-  background: linear-gradient(
-    to bottom,
-    #267ac1 0% 20%,
-    #348b58 20% 40%,
-    #f2d339 40% 60%,
-    #f09a39 60% 80%,
-    #d14a4c 80% 100%
-  );
-}
-h1,h2,h3,p { margin: 0; }
-h1 {
-  font-size: 26px;
-  line-height: 1.2;
-  letter-spacing: -1px;
-}
-.sub,.mut {
-  color: var(--mut);
-  font-size: 13px;
-}
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 1.3px;
-  font-size: 11px;
-  font-weight: 750;
-  color: var(--mut);
-}
-button,input,select {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  padding: 12px 14px;
-  font-weight: 650;
-}
-button:hover:not(:disabled) {
-  background: var(--soft);
-  border-color: var(--green);
-}
-button:disabled {
-  opacity: .65;
-  cursor: default;
-}
-button.primary {
-  background: var(--green);
-  color: white;
-  border-color: var(--green);
-}
-button.good {
-  background: #e1f0e4;
-  border-color: #77a98a;
-}
-button.bad {
-  background: #fae8e5;
-  border-color: #cc8f86;
-}
-button:focus-visible,input:focus-visible,select:focus-visible {
-  outline: 3px solid #6aab90;
-  outline-offset: 2px;
-}
-nav {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  gap: 6px;
-  margin-bottom: 15px;
-}
-nav button {
-  padding: 11px 3px;
-  font-size: 13px;
-}
-nav button.active {
-  background: var(--ink);
-  color: var(--paper);
-}
-.panel {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 19px;
-  margin-bottom: 14px;
-  box-shadow: 0 8px 30px #183c2610;
-}
-.controls {
-  display: grid;
-  grid-template-columns: 2fr 1.3fr 1fr;
-  gap: 10px;
-}
-.controls label {
-  display: block;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--mut);
-  margin-bottom: 5px;
-}
-input,select {
-  width: 100%;
-  min-width: 0;
-  padding: 11px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 10px;
-  margin: 16px 0;
-}
-.stat {
-  background: var(--soft);
-  padding: 12px;
-  border-radius: 12px;
-}
-.stat b {
-  display: block;
-  font-size: 23px;
-}
-.bar {
-  height: 6px;
-  background: var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  margin-top: 12px;
-}
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--green);
-  transition: width .2s;
-}
-.card {
-  min-height: 225px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
-  padding: 25px 10px;
-}
-.prompt {
-  font: 600 clamp(24px,5vw,38px)/1.25 Georgia,serif;
-  overflow-wrap: anywhere;
-}
-.answer {
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  color: var(--green);
-  font: 600 clamp(20px,4vw,31px)/1.3 Georgia,serif;
-}
-.row {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.row > * { flex: 1; }
-.choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.choices button {
-  min-height: 60px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.feedback {
-  margin: 12px 0;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 14px;
-  background: var(--soft);
-}
-.feedback.wrong {
-  background: #fae8e5;
-  color: var(--bad);
-}
-.foot,.footer {
-  font-size: 12px;
-  color: var(--mut);
-  margin-top: 14px;
-}
-.footer { text-align: center; }
-.footer a { color: var(--green); }
-.hidden { display: none !important; }
-.entry {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.entry b { color: var(--green); }
-.entry small {
-  display: block;
-  color: var(--mut);
-}
-.refhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 14px 0;
-}
-.night {
-  color-scheme: dark;
-  --bg: #19241f;
-  --paper: #23332c;
-  --ink: #e7efe7;
-  --mut: #aabcb0;
-  --green: #63b99a;
-  --line: #405448;
-  --soft: #2e4438;
-  --bad: #ffb6ad;
-}
-.night button.primary { color: #10291d; }
-.night button.good { background: #274e38; }
-.night button.bad,.night .feedback.wrong {
-  background: #573430;
-}
-@media(max-width:560px) {
-  .controls {
-    grid-template-columns: 1fr 1fr;
-  }
-  .controls > div:first-child {
-    grid-column: span 2;
-  }
-  .panel { padding: 15px; }
-  .choices { grid-template-columns: 1fr; }
-  .stat { padding: 9px; }
-  .stat b { font-size: 19px; }
-  h1 { font-size: 24px; }
-  .entry { font-size: 14px; }
-  nav button { font-size: 12px; }
-}
-</style>
-</head>
-<body>
-
-<main>
-<header>
-  <div class="brand">
-    <div class="flag"></div>
-    <div>
-      <h1>Elefen · Conversa</h1>
-      <p class="sub">Parolas e espresas per conversa natural</p>
-    </div>
-  </div>
-  <button id="theme" aria-label="Toggle dark mode">☾</button>
-</header>
-
-<nav>
-  <button data-mode="flash" class="active">Flashcards</button>
-  <button data-mode="choice">Quiz</button>
-  <button data-mode="type">Typing</button>
-  <button data-mode="ref">Reference</button>
-</nav>
-
-<section class="panel">
-  <div class="controls">
-    <div>
-      <label for="cat">Section</label>
-      <select id="cat"></select>
-    </div>
-    <div id="dirwrap">
-      <label for="dir">Direction</label>
-      <select id="dir">
-        <option value="en">English → Elefen</option>
-        <option value="lf">Elefen → English</option>
-        <option value="mix">Mixed</option>
-      </select>
-    </div>
-    <div id="scopewrap">
-      <label for="scope">Study set</label>
-      <select id="scope">
-        <option value="all">All entries</option>
-        <option value="miss">Mistakes only</option>
-        <option value="new">Unstudied</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <span class="eyebrow">Studied</span>
-      <b id="studied">0</b>
-    </div>
-    <div class="stat">
-      <span class="eyebrow">Known</span>
-      <b id="known">0</b>
-    </div>
-    <div class="stat">
-      <span class="eyebrow">To review</span>
-      <b id="missed">0</b>
-    </div>
-  </div>
-
-  <div id="sessionbar">
-    <div class="row">
-      <span id="progress" class="mut"></span>
-      <span id="score" class="mut" style="text-align:right"></span>
-    </div>
-    <div class="bar"><i id="fill"></i></div>
-  </div>
-</section>
-
-<section class="panel" id="study">
-  <div class="row">
-    <span id="category" class="eyebrow"></span>
-    <span id="source" class="mut" style="text-align:right"></span>
-  </div>
-
-  <div class="card">
-    <span id="language" class="eyebrow"></span>
-    <div id="prompt" class="prompt"></div>
-    <div id="answer" class="answer hidden"></div>
-  </div>
-
-  <div id="flashControls">
-    <button id="reveal" class="primary" style="width:100%">
-      Reveal answer
-    </button>
-    <div class="row hidden" id="rate">
-      <button id="again" class="bad">✕ Review again</button>
-      <button id="got" class="good">✓ I knew it</button>
-    </div>
-  </div>
-
-  <div id="choiceControls" class="choices hidden"></div>
-
-  <div id="typeControls" class="hidden">
-    <form id="typeform" class="row">
-      <input id="typed"
-        placeholder="Type your answer…"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        style="flex:3">
-      <button id="check" class="primary" type="submit">Check</button>
-    </form>
-    <button id="skip" style="margin-top:9px;width:100%">
-      Show answer
-    </button>
-  </div>
-
-  <div id="feedback" class="feedback hidden" role="status"></div>
-
-  <div id="nextrow" class="row hidden">
-    <button id="override">Accept my answer</button>
-    <button id="next" class="primary">Next →</button>
-  </div>
-
-  <p id="hint" class="foot"></p>
-</section>
-
-<section id="reference" class="panel hidden">
-  <label for="search" class="eyebrow">Search both languages</label>
-  <input id="search"
-    placeholder="Search: anyway, an tal, because…"
-    style="margin-top:7px">
-  <div class="refhead">
-    <h3>Vocabulary</h3>
-    <span id="refcount" class="mut"></span>
-  </div>
-  <div id="entries"></div>
-</section>
-
-<div class="row">
-  <button id="restart">Shuffle / restart</button>
-  <button id="reset">Reset progress</button>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elefen · Conversa</title><style>
+:root{color-scheme:light;--bg:#f6f5ef;--paper:#fff;--ink:#20352e;--mut:#65756c;--green:#236c55;--line:#d9e0d8;--soft:#e9f1e9;--bad:#a23a34;--shadow:0 8px 32px #183c2610}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6aab90;outline-offset:3px}button{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 15px;font-weight:650}button:hover:not(:disabled){border-color:var(--green);background:var(--soft)}button:disabled{cursor:default;opacity:.65}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#18543f}button.good{background:#e1f0e4;border-color:#77a98a}button.bad{background:#fae8e5;border-color:#cc8f86}main{max-width:850px;margin:auto;padding:25px 18px 42px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;gap:13px;align-items:center}.flag{width:44px;height:44px;border-radius:11px;overflow:hidden;transform:rotate(-8deg);display:grid;grid-template-rows:repeat(5,1fr);flex-shrink:0;box-shadow:var(--shadow)}.flag i:nth-child(1){background:#267ac1}.flag i:nth-child(2){background:#348b58}.flag i:nth-child(3){background:#f2d339}.flag i:nth-child(4){background:#f09a39}.flag i:nth-child(5){background:#d14a4c}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1px;line-height:1.2}.sub,.mut{color:var(--mut);font-size:13px}.eyebrow{letter-spacing:1.6px;text-transform:uppercase;font-size:11px;font-weight:750;color:var(--mut)}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}nav button{font-size:13px;padding:10px 4px}nav button.active{background:var(--ink);color:white;border-color:var(--ink)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}.controls{display:grid;grid-template-columns:2fr 1.25fr 1fr;gap:10px}.controls label{display:block;font-size:12px;font-weight:650;color:var(--mut);margin-bottom:4px}select,input{border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--paper);width:100%;min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:var(--soft);border-radius:12px;padding:10px 13px}.stat b{display:block;font-size:23px}.bar{height:6px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--green);transition:width .2s}.card{min-height:225px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:13px;padding:26px 12px}.prompt{font:600 clamp(24px,5vw,38px)/1.22 Georgia,serif;overflow-wrap:anywhere}.answer{border-top:1px solid var(--line);padding-top:16px;color:var(--green);font:600 clamp(20px,4vw,31px)/1.3 Georgia,serif}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{text-align:left;min-height:62px;overflow-wrap:anywhere}.feedback{margin:12px 0;font-size:14px;padding:12px;background:var(--soft);border-radius:10px}.feedback.wrong{color:var(--bad);background:#fae8e5}.foot{font-size:12px;color:var(--mut);margin-top:14px}.hidden{display:none!important}.badge{font-size:11px;border:1px solid var(--line);padding:3px 8px;border-radius:20px;display:inline-block}.reference{display:grid;gap:0}.entry{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;align-items:start}.entry:last-child{border:0}.entry b{color:var(--green);overflow-wrap:anywhere}.entry small{display:block;color:var(--mut)}.entry span{overflow-wrap:anywhere}.refhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:13px 0}.footer{font-size:12px;color:var(--mut);text-align:center;margin-top:22px}.footer a{color:var(--green)}.night{color-scheme:dark;--bg:#19241f;--paper:#23332c;--ink:#e7efe7;--mut:#aabcb0;--green:#63b99a;--line:#405448;--soft:#2e4438;--bad:#ffb6ad;--shadow:none}.night button.primary{color:#10291d}.night nav button.active{color:#172a20}.night button.good{background:#274e38}.night button.bad,.night .feedback.wrong{background:#573430}.night .feedback.wrong{color:#ffc2b9}@media(max-width:560px){main{padding:18px 12px 35px}.controls{grid-template-columns:1fr 1fr}.controls>div:first-child{grid-column:span 2}.panel{padding:15px}.choices{grid-template-columns:1fr}.card{min-height:200px}.stat{padding:9px}.stat b{font-size:19px}h1{font-size:24px}.entry{font-size:14px}nav button{font-size:12px}.brand{gap:9px}}
+nav{grid-template-columns:repeat(5,1fr)}
+@media(max-width:490px){nav{grid-template-columns:repeat(4,1fr)}nav button:last-child{grid-column:1/-1}}
+#sentences .row{align-items:center}
+#sentenceBar{display:flex;justify-content:space-between;margin-top:16px}
+#sentences .prompt{margin:24px auto;text-align:center;font-size:clamp(22px,4vw,31px)}
+#sentenceOptions,#assembly{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#assembly{padding:12px;background:var(--soft);border-radius:12px;min-height:70px;margin-bottom:14px}
+#sentenceOptions.full{display:grid;grid-template-columns:1fr}
+#sentenceOptions.full button{text-align:left}
+#sentences .row button{margin-top:14px}
+#sentences a{color:var(--green)}
+#blank{font:600 24px Georgia;text-align:center;margin-bottom:22px}
+</style></head><body><main><header><div class="brand"><div class="flag" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><h1>Elefen · Conversa</h1><p class="sub">Parolas e espresas per conversa natural</p></div></div><button id="theme" aria-label="Toggle dark mode">☾</button></header>
+<nav aria-label="Study mode"><button data-mode="flash" class="active">Flashcards</button><button data-mode="choice">Quiz</button><button data-mode="type">Typing</button><button data-mode="ref">Reference</button><button data-mode="sentences">Sentences</button></nav>
+<section id="sentences" class="hidden">
+<div class="panel">
+<label class="eyebrow" for="exercise">Sentence practice</label>
+<select id="exercise">
+<option value="gap">Fill in the blank</option>
+<option value="build">Sentence builder</option>
+<option value="translate">Multiple choice</option>
+</select>
+<div id="sentenceBar" class="mut"><span id="counter"></span><span id="result"></span></div>
+<div class="bar"><i id="sentenceFill"></i></div>
 </div>
-
-<p class="footer" id="storage"></p>
-<p class="footer">
-  Based on the 12-page Conversational Vocabulary Master List.
-  Not every usage has been independently verified.
-  <a href="https://elefen.org/" target="_blank" rel="noopener">
-    Official Elefen resources
-  </a>
-</p>
-</main>
-
-<script>
-
-/* VOCABULARY DATABASE */
-
-const raw = `
-@Emphasis and degree|2
-Even|an
-Not even|an no
-Even more|an plu
-Even less|an min
-So (degree)|tan
-Very|multe
-Really / truly|vera
-Too / excessively|tro
-Too much / too many|tro multe
-Almost / nearly|cuasi
-Barely / hardly|apena
-Only / just|sola
-Merely|mera
-Simply|simple
-Exactly / precisely|esata
-More|plu
-Less|min
-Slightly / a little|pico
-A little (quantity)|poca
-Somewhat / rather|alga
-Extremely|estrema
-Completely|completa
-Absolutely|asoluta
-Totally|total
-Entirely|intera
-Partially|partal
-Enough / sufficiently|bastante
-Not at all|tota no
-More and more|sempre plu
-Especially|spesial
-Mainly|xef
-@Time and frequency|3
-Still|ancora
-Already|ja
-Not yet|ancora no
-No longer / not anymore|no plu
-Again|denova
-Always|sempre
-Never|nunca
-Sometimes|a veses
-Occasionally|aora e alora
-From time to time|de ves a ves
-Rarely|rara / a veses rara
-Often / frequently|frecuente
-Usually|usual
-Normally|normal
-Now|aora
-Right now|aora mesma
-Then (at that time)|alora
-Then (next action)|poi
-Afterwards|a pos
-Later|plu tarda
-Beforehand|a ante
-Previously|pasada
-Recently / lately|resente
-Immediately|direta
-Without delay|sin retarda
-Suddenly|subita
-Gradually|gradal
-Temporarily|tempora
-Soon|pronto
-Before long|pos breve
-Meanwhile|entretempo
-At the same time|a la mesma tempo
-Eventually|a fini
-Finally|final
-So far|asta aora
-From now on|de aora
-As soon as possible|la plu pronto
-@Connecting thoughts and ideas|4
-Also / too|ance
-Me too|ance me
-And|e
-Or|o
-But|ma
-Because / since|car
-Therefore / so|donce
-Thus / in this way|tal
-So that|afin
-Even so / nevertheless|an tal
-But still / and yet|ma ancora
-However / by contrast|par contrasta
-Furthermore / moreover|en ajunta
-In addition to|en ajunta a
-Instead|en loca
-Instead of|en loca de
-Otherwise|si no
-In another way|en otra modo
-Because of|par causa de
-In that case|en acel caso / alora
-In any case / anyway|en cualce caso
-One way or another|tal o no
-By the way|en pasa
-In fact|en fato
-In reality / actually|en realia
-In effect|en efeto
-After all|an pos tota
-On the other hand|a la otra lado
-For example|per esemplo
-In other words / I mean|per dise
-According to|longo
-As for / regarding|regardante
-Concerning|consernante
-As well as|como ance
-@Conditions and subordinate clauses|5
-If|si
-Whether|esce
-Even if|an si
-Even though / although|an con ce
-Even when|an cuando
-Despite / in spite of|an con
-Despite something having happened|an pos
-Unless|estra si
-Except|estra
-Except when|estra cuando
-Provided that / only if|sola si
-In case|en caso ce
-Just in case|per caso
-In case (as a precaution)|per caso ce
-As long as (duration)|tra ce
-As soon as|pronto cuando
-Whenever|sempre cuando
-Wherever|sempre do
-Whoever|cualcun ci
-Whatever|cualce cosa cual
-However (in whatever way)|sempre como
-While|en cuando
-Whereas|contra ce
-Until|asta
-Until something happens|asta ce
-Before something happens|ante ce
-After something happens|pos ce
-As if / as though|como si
-In order to|per
-Regardless of|sin depende de
-Considering that|considerante ce
-What if…?|e si
-@Certainty, opinion and attitude|6
-Maybe / perhaps|cisa
-Possibly|posible
-Probably|probable
-Certainly / definitely|serta
-Indeed / really|bien
-Without a doubt|sin duta
-Apparently|parente
-Obviously|evidente
-Clearly|clar
-Naturally / of course|natural
-Understandably|comprendable
-Fortunately|fortunosa
-Unfortunately|regretable
-Hopefully|esperable
-Surprisingly|surprendente
-Sincerely|sinsera
-To be honest|per es onesta
-Generally / in general|jeneral
-Commonly|comun
-For the most part|per la plu
-Necessarily|nesesada
-Not necessarily|no sempre
-Preferably|plu bon
-Essentially|esensal
-Basically|a radis
-Ultimately|ultima
-To some extent|a alga grado
-It could be that…|lo pote es ce
-@Manner, quantity and circumstances|7
-Somehow|en alga modo
-In any way|en cualce modo
-In this manner|en esta modo
-Approximately|aprosima
-About (quantity)|sirca
-More or less|plu o min
-At least|a la min
-At most|a la plu
-In total|en soma
-Together|en junta
-Separately|separada
-Alone / by oneself|solitar
-Equally|egal
-Similarly|simil
-On purpose|volente
-Accidentally / by chance|acaso
-Without exception|sin eseta
-Somewhere|en alga loca
-Anywhere|en cualce loca
-Everywhere|en cada loca
-Nowhere|en no loca
-For now|per aora
-For a while|per alga tempo
-At any time|a cualce ves
-Every time|a cada ves
-Every day|a cada dia
-@Conversational reactions|8
-Well…|bon
-So… / Well then…|alora
-Okay|oce
-Yes|si
-No|no
-Really?|esce si
-Absolutely not|vera no
-Oh well|ma bon
-Never mind|lo no importa
-Forget it|oblida lo
-No problem|no problem
-Excuse me / sorry|pardona
-What a shame|tan triste
-Congratulations|lodas
-Please / you're welcome|per favore
-Thank you|grasias
-@English words with multiple equivalents|9
-I just want to sleep.|Me sola vole dormi.
-It's just a joke.|Lo es mera un broma.
-I just arrived.|Me veni de ariva.
-That's just what I want.|Acel es esata lo cual me vole.
-I barely had time.|Me ia apena ave tempo.
-I'm so tired.|Me es tan fatigada.
-I'm tired, so I'll sleep.|Me es fatigada, donce me va dormi.
-So, what do you think?|Alora, cosa tu pensa?
-Even so…|An tal…
-So that you understand.|Afin tu comprende.
-I'm still waiting.|Me espeta ancora.
-I still haven't eaten.|Me ancora no ia come.
-Still more difficult.|An plu difisil.
-But still…|Ma ancora…
-Still, I'll go.|An tal, me va vade.
-@English words with multiple equivalents|10
-Nevertheless; returning to a subject (anyway)|An tal
-In any case; regardless (anyway)|En cualce caso
-One way or another (anyway)|Tal o no
-Rather tired, rather difficult (rather)|Alga
-Preferably (rather)|Plu bon
-Rather than doing something else (rather)|En loca de
-At that time; in that case (then)|Alora
-Next in a sequence (then)|Poi
-Afterwards (then)|A pos
-Consequently (then)|Donce
-@The AN family|11
-Even|an
-Not even|an no
-Even more|an plu
-Even less|an min
-Even if|an si
-Even so|an tal
-Even when|an cuando
-Despite / even with|an con
-Even after / despite|an pos
-After all / despite everything|an con tota
-After all|an pos tota
-@Essential 25|12
-even|an
-also|ance
-still|ancora
-even so|an tal
-even if|an si
-so|tan
-therefore|donce
-so that|afin
-already|ja
-almost|cuasi
-barely|apena
-maybe|cisa
-only|sola
-merely|mera
-indeed|bien
-exactly|esata
-then|alora
-next|poi
-again|denova
-at least|a la min
-no longer|no plu
-actually|en realia
-by the way|en pasa
-not yet|ancora no
-instead|en loca
-`;
-
-const DATA = [];
-let cat = "", page = 0;
-
-raw.trim().split("\n").forEach(line => {
-  if (line.startsWith("@")) {
-    const p = line.slice(1).split("|");
-    cat = p[0];
-    page = Number(p[1]);
-  } else if (line.includes("|")) {
-    const [en,lf] = line.split("|");
-    DATA.push({id:DATA.length,en,lf,cat,page});
-  }
-});
-
-/* STUDY ENGINE */
-
-const $ = id => document.getElementById(id);
-const show = (id,yes) =>
-  $(id).classList.toggle("hidden",!yes);
-
-const key = "elefen-conversa-v1";
-let state = {};
-let persisted = true;
-
-try {
-  state = JSON.parse(localStorage.getItem(key) || "{}") || {};
-} catch(e) {
-  persisted = false;
-}
-
-let records = state.records || {};
-let mode = "flash";
-let deck = [];
-let idx = 0;
-let right = 0;
-let answered = 0;
-let current = null;
-let direction = "en";
-let graded = false;
-let revealed = false;
-
-function option(value,text) {
-  const o = document.createElement("option");
-  o.value = value;
-  o.textContent = text;
-  return o;
-}
-
-$("cat").append(option("all","All sections"));
-
-[...new Set(DATA.map(d => d.cat))].forEach(c => {
-  $("cat").append(option(c,c));
-});
-
-$("cat").value = "Essential 25";
-
-function save() {
-  try {
-    localStorage.setItem(key,JSON.stringify({
-      records,
-      night:document.body.classList.contains("night")
-    }));
-  } catch(e) {
-    persisted = false;
-  }
-
-  $("storage").textContent = persisted
-    ? "Progress is stored in this browser on this device."
-    : "Storage unavailable. Progress lasts until you close this page.";
-}
-
-if(state.night) {
-  document.body.classList.add("night");
-}
-
-$("theme").onclick = () => {
-  document.body.classList.toggle("night");
-  save();
-};
-
-function shuffle(array) {
-  const a = [...array];
-
-  for(let i=a.length-1;i>0;i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]] = [a[j],a[i]];
-  }
-
-  return a;
-}
-
-function normalize(s) {
-  return s.toLowerCase()
-    .normalize("NFKC")
-    .replace(/[’‘]/g,"'")
-    .replace(/…/g,"")
-    .replace(/[.!?,;:]+$/g,"")
-    .trim()
-    .replace(/\s+/g," ");
-}
-
-const parts = s =>
-  [s,...s.split(/\s+\/\s+/)].map(normalize);
-
-const overlaps = (a,b) =>
-  a.some(x => b.includes(x));
-
-function selected() {
-  return DATA.filter(d =>
-    $("cat").value === "all" ||
-    d.cat === $("cat").value
-  );
-}
-
-function getPool() {
-  return selected().filter(d => {
-    const scope = $("scope").value;
-
-    if(scope === "miss") {
-      return records[d.id]?.last === false;
-    }
-
-    if(scope === "new") {
-      return !records[d.id];
-    }
-
-    return true;
-  });
-}
-
-function stats() {
-  const all = selected();
-  const seen = all.filter(d => records[d.id]);
-  const known = seen.filter(d => records[d.id].last);
-
-  $("studied").textContent = seen.length+"/"+all.length;
-  $("known").textContent = known.length;
-  $("missed").textContent = seen.length-known.length;
-}
-
-function progress() {
-  stats();
-
-  $("progress").textContent = deck.length
-    ? Math.min(idx+1,deck.length)+" / "+deck.length+" cards"
-    : "No cards";
-
-  $("score").textContent = answered
-    ? right+"/"+answered+" correct · "+
-      Math.round(100*right/answered)+"%"
-    : "Session score —";
-
-  $("fill").style.width = (
-    deck.length
-      ? Math.min(100,100*answered/deck.length)
-      : 0
-  )+"%";
-}
-
-function setMode(m) {
-  mode = m;
-
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.toggle("active",b.dataset.mode === m);
-  });
-
-  show("study",m !== "ref");
-  show("reference",m === "ref");
-  show("scopewrap",m !== "ref");
-  show("dirwrap",m !== "ref");
-  show("sessionbar",m !== "ref");
-  show("restart",m !== "ref");
-
-  if(m === "ref") {
-    renderRef();
-    stats();
-  } else {
-    start();
-  }
-}
-
-function start() {
-  deck = shuffle(getPool());
-  idx = 0;
-  right = 0;
-  answered = 0;
-  render();
-}
-
-function getAnswer(d) {
-  return d[direction === "en" ? "lf" : "en"];
-}
-
-function accepted(d) {
-  const target = getAnswer(d);
-  const prompt = d[direction];
-  const out = parts(target);
-
-  for(const x of DATA) {
-    if(normalize(x[direction]) === normalize(prompt)) {
-      out.push(...parts(getAnswer(x)));
-    }
-  }
-
-  return [...new Set(out)];
-}
-
-function render() {
-  current = deck[idx] || null;
-  graded = false;
-  revealed = false;
-
-  [
-    "feedback",
-    "nextrow",
-    "rate",
-    "answer",
-    "flashControls",
-    "choiceControls",
-    "typeControls"
-  ].forEach(id => show(id,false));
-
-  $("typed").value = "";
-  $("typed").disabled = false;
-  $("check").disabled = false;
-  $("skip").disabled = false;
-  $("reveal").disabled = false;
-
-  progress();
-
-  if(!current) {
-    $("category").textContent = "Session";
-    $("source").textContent = "";
-    $("language").textContent = "";
-
-    $("prompt").textContent = deck.length
-      ? "Session complete!"
-      : "No matching cards";
-
-    $("answer").textContent = deck.length
-      ? right+" of "+answered+" correct. Review mistakes or restart."
-      : "Choose another section or study set.";
-
-    show("answer",true);
-    $("hint").textContent = "Use Shuffle / restart to begin again.";
+<div class="panel">
+<p class="eyebrow" id="task"></p>
+<h2 class="prompt" id="english"></h2>
+<p id="blank"></p>
+<div id="assembly" aria-label="Your sentence"></div>
+<div id="sentenceOptions"></div>
+<div class="row" id="buildActions">
+<button id="clearWords">Clear</button><button class="primary" id="checkWords">Check</button>
+</div>
+<div role="status" class="feedback hidden" id="sentenceFeedback"></div>
+<div class="row">
+<button id="acceptOrder">Accept my order</button>
+<button id="continueSentence" class="primary">Next →</button>
+</div>
+<p id="credit" class="foot"></p>
+</div>
+<div class="row"><button id="shuffleSentences">Shuffle / restart</button><button id="retry">Review mistakes</button></div>
+<p class="footer">Sentence examples adapted from the <a href="https://elefen.org/salon/gramatica/en/" target="_blank" rel="noopener">Elefen grammar</a> by George Boeree and Simon Davies · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Scores are for this round.</p>
+</section><div id="vocabulary">
+<section class="panel"><div class="controls"><div><label for="cat">Section</label><select id="cat"></select></div><div id="dirwrap"><label for="dir">Direction</label><select id="dir"><option value="en">English → Elefen</option><option value="lf">Elefen → English</option><option value="mix">Mixed</option></select></div><div id="scopewrap"><label for="scope">Study set</label><select id="scope"><option value="all">All entries</option><option value="miss">Mistakes only</option><option value="new">Unstudied</option></select></div></div><div class="stats"><div class="stat"><span class="eyebrow">Studied</span><b id="studied">0</b></div><div class="stat"><span class="eyebrow">Known</span><b id="known">0</b></div><div class="stat"><span class="eyebrow">To review</span><b id="missed">0</b></div></div><div id="sessionbar"><div class="row" style="align-items:center"><span id="progress" class="mut"></span><span id="score" class="mut" style="text-align:right"></span></div><div class="bar"><i id="fill" style="width:0%"></i></div></div></section>
+<section class="panel" id="study"><div class="row" style="align-items:center"><span id="category" class="eyebrow"></span><span id="source" class="mut" style="text-align:right"></span></div><div class="card"><span id="language" class="eyebrow"></span><div class="prompt" id="prompt"></div><div class="answer hidden" id="answer"></div></div><div id="flashControls"><button id="reveal" class="primary" style="width:100%">Reveal answer</button><div class="row hidden" id="rate"><button id="again" class="bad">✕ Review again</button><button id="got" class="good">✓ I knew it</button></div></div><div id="choiceControls" class="choices hidden"></div><div id="typeControls" class="hidden"><form id="typeform" class="row"><input id="typed" placeholder="Type your answer…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" style="flex:3"><button type="submit" class="primary" id="check">Check</button></form><button id="skip" style="margin-top:9px;width:100%">Show answer</button></div><div id="feedback" class="feedback hidden" role="status"></div><div id="nextrow" class="row hidden"><button id="override">Accept my answer</button><button id="next" class="primary">Next →</button></div><p class="foot" id="hint"></p></section>
+<section class="panel hidden" id="reference"><label for="search" class="eyebrow">Search both languages</label><input id="search" placeholder="Search: anyway, an tal, because…" autocomplete="off" style="margin-top:7px"><div class="refhead"><h3>Vocabulary</h3><span class="mut" id="refcount"></span></div><div class="reference" id="entries"></div></section>
+<div class="row"><button id="restart">Shuffle / restart</button><button id="reset">Reset progress</button></div><p class="footer" id="storage"></p><p class="footer">Based on your 12-page <em>Conversational Vocabulary Master List</em>. Entries and examples are retained from the PDF; not every usage has been independently verified. <a href="https://elefen.org/" target="_blank" rel="noopener">Official Elefen resources</a>.</p></div></main><script>
+const DATA=[{"id": 0, "en": "Even", "lf": "an", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 1, "en": "Not even", "lf": "an no", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 2, "en": "Even more", "lf": "an plu", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 3, "en": "Even less", "lf": "an min", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 4, "en": "So (degree)", "lf": "tan", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 5, "en": "Very", "lf": "multe", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 6, "en": "Really / truly", "lf": "vera", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 7, "en": "Too / excessively", "lf": "tro", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 8, "en": "Too much / too many", "lf": "tro multe", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 9, "en": "Almost / nearly", "lf": "cuasi", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 10, "en": "Barely / hardly", "lf": "apena", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 11, "en": "Only / just", "lf": "sola", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 12, "en": "Merely", "lf": "mera", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 13, "en": "Simply", "lf": "simple", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 14, "en": "Exactly / precisely", "lf": "esata", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 15, "en": "More", "lf": "plu", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 16, "en": "Less", "lf": "min", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 17, "en": "Slightly / a little", "lf": "pico", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 18, "en": "A little (quantity)", "lf": "poca", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 19, "en": "Somewhat / rather", "lf": "alga", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 20, "en": "Extremely", "lf": "estrema", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 21, "en": "Completely", "lf": "completa", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 22, "en": "Absolutely", "lf": "asoluta", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 23, "en": "Totally", "lf": "total", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 24, "en": "Entirely", "lf": "intera", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 25, "en": "Partially", "lf": "partal", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 26, "en": "Enough / sufficiently", "lf": "bastante", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 27, "en": "Not at all", "lf": "tota no", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 28, "en": "More and more", "lf": "sempre plu", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 29, "en": "Especially", "lf": "spesial", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 30, "en": "Mainly", "lf": "xef", "cat": "Emphasis and degree", "page": 2, "sub": ""}, {"id": 31, "en": "Still", "lf": "ancora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 32, "en": "Already", "lf": "ja", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 33, "en": "Not yet", "lf": "ancora no", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 34, "en": "No longer / not anymore", "lf": "no plu", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 35, "en": "Again", "lf": "denova", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 36, "en": "Always", "lf": "sempre", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 37, "en": "Never", "lf": "nunca", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 38, "en": "Sometimes", "lf": "a veses", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 39, "en": "Occasionally", "lf": "aora e alora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 40, "en": "From time to time", "lf": "de ves a ves", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 41, "en": "Rarely", "lf": "rara / a veses rara", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 42, "en": "Often / frequently", "lf": "frecuente", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 43, "en": "Usually", "lf": "usual", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 44, "en": "Normally", "lf": "normal", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 45, "en": "Now", "lf": "aora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 46, "en": "Right now", "lf": "aora mesma", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 47, "en": "Then (at that time)", "lf": "alora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 48, "en": "Then (next action)", "lf": "poi", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 49, "en": "Afterwards", "lf": "a pos", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 50, "en": "Later", "lf": "plu tarda", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 51, "en": "Beforehand", "lf": "a ante", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 52, "en": "Previously", "lf": "pasada", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 53, "en": "Recently / lately", "lf": "resente", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 54, "en": "Immediately", "lf": "direta", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 55, "en": "Without delay", "lf": "sin retarda", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 56, "en": "Suddenly", "lf": "subita", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 57, "en": "Gradually", "lf": "gradal", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 58, "en": "Temporarily", "lf": "tempora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 59, "en": "Soon", "lf": "pronto", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 60, "en": "Before long", "lf": "pos breve", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 61, "en": "Meanwhile", "lf": "entretempo", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 62, "en": "At the same time", "lf": "a la mesma tempo", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 63, "en": "Eventually", "lf": "a fini", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 64, "en": "Finally", "lf": "final", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 65, "en": "So far", "lf": "asta aora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 66, "en": "From now on", "lf": "de aora", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 67, "en": "As soon as possible", "lf": "la plu pronto", "cat": "Time and frequency", "page": 3, "sub": ""}, {"id": 68, "en": "Also / too", "lf": "ance", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 69, "en": "Me too", "lf": "ance me", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 70, "en": "And", "lf": "e", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 71, "en": "Or", "lf": "o", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 72, "en": "But", "lf": "ma", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 73, "en": "Because / since", "lf": "car", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 74, "en": "Therefore / so", "lf": "donce", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 75, "en": "Thus / in this way", "lf": "tal", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 76, "en": "So that", "lf": "afin", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 77, "en": "Even so / nevertheless", "lf": "an tal", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 78, "en": "But still / and yet", "lf": "ma ancora", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 79, "en": "However / by contrast", "lf": "par contrasta", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 80, "en": "Furthermore / moreover", "lf": "en ajunta", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 81, "en": "In addition to", "lf": "en ajunta a", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 82, "en": "Instead", "lf": "en loca", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 83, "en": "Instead of", "lf": "en loca de", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 84, "en": "Otherwise", "lf": "si no", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 85, "en": "In another way", "lf": "en otra modo", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 86, "en": "Because of", "lf": "par causa de", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 87, "en": "In that case", "lf": "en acel caso / alora", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 88, "en": "In any case / anyway", "lf": "en cualce caso", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 89, "en": "One way or another", "lf": "tal o no", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 90, "en": "By the way", "lf": "en pasa", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 91, "en": "In fact", "lf": "en fato", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 92, "en": "In reality / actually", "lf": "en realia", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 93, "en": "In effect", "lf": "en efeto", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 94, "en": "After all", "lf": "an pos tota", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 95, "en": "On the other hand", "lf": "a la otra lado", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 96, "en": "For example", "lf": "per esemplo", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 97, "en": "In other words / I mean", "lf": "per dise", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 98, "en": "According to", "lf": "longo", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 99, "en": "As for / regarding", "lf": "regardante", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 100, "en": "Concerning", "lf": "consernante", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 101, "en": "As well as", "lf": "como ance", "cat": "Connecting thoughts and ideas", "page": 4, "sub": ""}, {"id": 102, "en": "If", "lf": "si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 103, "en": "Whether", "lf": "esce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 104, "en": "Even if", "lf": "an si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 105, "en": "Even though / although", "lf": "an con ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 106, "en": "Even when", "lf": "an cuando", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 107, "en": "Despite / in spite of", "lf": "an con", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 108, "en": "Despite something having happened", "lf": "an pos", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 109, "en": "Unless", "lf": "estra si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 110, "en": "Except", "lf": "estra", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 111, "en": "Except when", "lf": "estra cuando", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 112, "en": "Provided that / only if", "lf": "sola si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 113, "en": "In case", "lf": "en caso ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 114, "en": "Just in case", "lf": "per caso", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 115, "en": "In case (as a precaution)", "lf": "per caso ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 116, "en": "As long as (duration)", "lf": "tra ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 117, "en": "As soon as", "lf": "pronto cuando", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 118, "en": "Whenever", "lf": "sempre cuando", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 119, "en": "Wherever", "lf": "sempre do", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 120, "en": "Whoever", "lf": "cualcun ci", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 121, "en": "Whatever", "lf": "cualce cosa cual", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 122, "en": "However (in whatever way)", "lf": "sempre como", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 123, "en": "While", "lf": "en cuando", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 124, "en": "Whereas", "lf": "contra ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 125, "en": "Until", "lf": "asta", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 126, "en": "Until something happens", "lf": "asta ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 127, "en": "Before something happens", "lf": "ante ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 128, "en": "After something happens", "lf": "pos ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 129, "en": "As if / as though", "lf": "como si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 130, "en": "In order to", "lf": "per", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 131, "en": "Regardless of", "lf": "sin depende de", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 132, "en": "Considering that", "lf": "considerante ce", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 133, "en": "What if…?", "lf": "e si", "cat": "Conditions and subordinate clauses", "page": 5, "sub": ""}, {"id": 134, "en": "Maybe / perhaps", "lf": "cisa", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 135, "en": "Possibly", "lf": "posible", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 136, "en": "Probably", "lf": "probable", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 137, "en": "Certainly / definitely", "lf": "serta", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 138, "en": "Indeed / really", "lf": "bien", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 139, "en": "Without a doubt", "lf": "sin duta", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 140, "en": "Apparently", "lf": "parente", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 141, "en": "Obviously", "lf": "evidente", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 142, "en": "Clearly", "lf": "clar", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 143, "en": "Naturally / of course", "lf": "natural", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 144, "en": "Understandably", "lf": "comprendable", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 145, "en": "Fortunately", "lf": "fortunosa", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 146, "en": "Unfortunately", "lf": "regretable", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 147, "en": "Hopefully", "lf": "esperable", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 148, "en": "Surprisingly", "lf": "surprendente", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 149, "en": "Sincerely", "lf": "sinsera", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 150, "en": "To be honest", "lf": "per es onesta", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 151, "en": "Generally / in general", "lf": "jeneral", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 152, "en": "Commonly", "lf": "comun", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 153, "en": "For the most part", "lf": "per la plu", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 154, "en": "Necessarily", "lf": "nesesada", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 155, "en": "Not necessarily", "lf": "no sempre", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 156, "en": "Preferably", "lf": "plu bon", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 157, "en": "Essentially", "lf": "esensal", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 158, "en": "Basically", "lf": "a radis", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 159, "en": "Ultimately", "lf": "ultima", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 160, "en": "To some extent", "lf": "a alga grado", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 161, "en": "It could be that…", "lf": "lo pote es ce", "cat": "Certainty, opinion and attitude", "page": 6, "sub": ""}, {"id": 162, "en": "Somehow", "lf": "en alga modo", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 163, "en": "In any way", "lf": "en cualce modo", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 164, "en": "In this manner", "lf": "en esta modo", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 165, "en": "Approximately", "lf": "aprosima", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 166, "en": "About (quantity)", "lf": "sirca", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 167, "en": "More or less", "lf": "plu o min", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 168, "en": "At least", "lf": "a la min", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 169, "en": "At most", "lf": "a la plu", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 170, "en": "In total", "lf": "en soma", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 171, "en": "Together", "lf": "en junta", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 172, "en": "Separately", "lf": "separada", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 173, "en": "Alone / by oneself", "lf": "solitar", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 174, "en": "Equally", "lf": "egal", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 175, "en": "Similarly", "lf": "simil", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 176, "en": "On purpose", "lf": "volente", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 177, "en": "Accidentally / by chance", "lf": "acaso", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 178, "en": "Without exception", "lf": "sin eseta", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 179, "en": "Somewhere", "lf": "en alga loca", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 180, "en": "Anywhere", "lf": "en cualce loca", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 181, "en": "Everywhere", "lf": "en cada loca", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 182, "en": "Nowhere", "lf": "en no loca", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 183, "en": "For now", "lf": "per aora", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 184, "en": "For a while", "lf": "per alga tempo", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 185, "en": "At any time", "lf": "a cualce ves", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 186, "en": "Every time", "lf": "a cada ves", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 187, "en": "Every day", "lf": "a cada dia", "cat": "Manner, quantity and circumstances", "page": 7, "sub": ""}, {"id": 188, "en": "Well…", "lf": "bon", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 189, "en": "So… / Well then…", "lf": "alora", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 190, "en": "Okay", "lf": "oce", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 191, "en": "Yes", "lf": "si", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 192, "en": "No", "lf": "no", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 193, "en": "Really?", "lf": "esce si", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 194, "en": "Absolutely not", "lf": "vera no", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 195, "en": "Oh well", "lf": "ma bon", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 196, "en": "Never mind", "lf": "lo no importa", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 197, "en": "Forget it", "lf": "oblida lo", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 198, "en": "No problem", "lf": "no problem", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 199, "en": "Excuse me / sorry", "lf": "pardona", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 200, "en": "What a shame", "lf": "tan triste", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 201, "en": "Congratulations", "lf": "lodas", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 202, "en": "Please / you're welcome", "lf": "per favore", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 203, "en": "Thank you", "lf": "grasias", "cat": "Conversational reactions", "page": 8, "sub": ""}, {"id": 204, "en": "I just want to sleep.", "lf": "Me sola vole dormi.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Just"}, {"id": 205, "en": "It's just a joke.", "lf": "Lo es mera un broma.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Just"}, {"id": 206, "en": "I just arrived.", "lf": "Me veni de ariva.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Just"}, {"id": 207, "en": "That's just what I want.", "lf": "Acel es esata lo cual me vole.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Just"}, {"id": 208, "en": "I barely had time.", "lf": "Me ia apena ave tempo.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Just"}, {"id": 209, "en": "I'm so tired.", "lf": "Me es tan fatigada.", "cat": "English words with multiple equivalents", "page": 9, "sub": "So"}, {"id": 210, "en": "I'm tired, so I'll sleep.", "lf": "Me es fatigada, donce me va dormi.", "cat": "English words with multiple equivalents", "page": 9, "sub": "So"}, {"id": 211, "en": "So, what do you think?", "lf": "Alora, cosa tu pensa?", "cat": "English words with multiple equivalents", "page": 9, "sub": "So"}, {"id": 212, "en": "Even so…", "lf": "An tal…", "cat": "English words with multiple equivalents", "page": 9, "sub": "So"}, {"id": 213, "en": "So that you understand.", "lf": "Afin tu comprende.", "cat": "English words with multiple equivalents", "page": 9, "sub": "So"}, {"id": 214, "en": "I'm still waiting.", "lf": "Me espeta ancora.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Still"}, {"id": 215, "en": "I still haven't eaten.", "lf": "Me ancora no ia come.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Still"}, {"id": 216, "en": "Still more difficult.", "lf": "An plu difisil.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Still"}, {"id": 217, "en": "But still…", "lf": "Ma ancora…", "cat": "English words with multiple equivalents", "page": 9, "sub": "Still"}, {"id": 218, "en": "Still, I'll go.", "lf": "An tal, me va vade.", "cat": "English words with multiple equivalents", "page": 9, "sub": "Still"}, {"id": 219, "en": "Nevertheless; returning to a subject (anyway)", "lf": "An tal", "cat": "English words with multiple equivalents", "page": 10, "sub": "Anyway"}, {"id": 220, "en": "In any case; regardless (anyway)", "lf": "En cualce caso", "cat": "English words with multiple equivalents", "page": 10, "sub": "Anyway"}, {"id": 221, "en": "One way or another (anyway)", "lf": "Tal o no", "cat": "English words with multiple equivalents", "page": 10, "sub": "Anyway"}, {"id": 222, "en": "Rather tired, rather difficult (rather)", "lf": "Alga", "cat": "English words with multiple equivalents", "page": 10, "sub": "Rather"}, {"id": 223, "en": "Preferably (rather)", "lf": "Plu bon", "cat": "English words with multiple equivalents", "page": 10, "sub": "Rather"}, {"id": 224, "en": "Rather than doing something else (rather)", "lf": "En loca de", "cat": "English words with multiple equivalents", "page": 10, "sub": "Rather"}, {"id": 225, "en": "At that time; in that case (then)", "lf": "Alora", "cat": "English words with multiple equivalents", "page": 10, "sub": "Then"}, {"id": 226, "en": "Next in a sequence (then)", "lf": "Poi", "cat": "English words with multiple equivalents", "page": 10, "sub": "Then"}, {"id": 227, "en": "Afterwards (then)", "lf": "A pos", "cat": "English words with multiple equivalents", "page": 10, "sub": "Then"}, {"id": 228, "en": "Consequently (then)", "lf": "Donce", "cat": "English words with multiple equivalents", "page": 10, "sub": "Then"}, {"id": 229, "en": "Even", "lf": "an", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 230, "en": "Not even", "lf": "an no", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 231, "en": "Even more", "lf": "an plu", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 232, "en": "Even less", "lf": "an min", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 233, "en": "Even if", "lf": "an si", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 234, "en": "Even so", "lf": "an tal", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 235, "en": "Even when", "lf": "an cuando", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 236, "en": "Despite / even with", "lf": "an con", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 237, "en": "Even after / despite", "lf": "an pos", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 238, "en": "After all / despite everything", "lf": "an con tota", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 239, "en": "After all", "lf": "an pos tota", "cat": "The AN family", "page": 11, "sub": ""}, {"id": 240, "en": "even", "lf": "an", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 241, "en": "also", "lf": "ance", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 242, "en": "still", "lf": "ancora", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 243, "en": "even so", "lf": "an tal", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 244, "en": "even if", "lf": "an si", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 245, "en": "so", "lf": "tan", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 246, "en": "therefore", "lf": "donce", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 247, "en": "so that", "lf": "afin", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 248, "en": "already", "lf": "ja", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 249, "en": "almost", "lf": "cuasi", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 250, "en": "barely", "lf": "apena", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 251, "en": "maybe", "lf": "cisa", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 252, "en": "only", "lf": "sola", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 253, "en": "merely", "lf": "mera", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 254, "en": "indeed", "lf": "bien", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 255, "en": "exactly", "lf": "esata", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 256, "en": "then", "lf": "alora", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 257, "en": "next", "lf": "poi", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 258, "en": "again", "lf": "denova", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 259, "en": "at least", "lf": "a la min", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 260, "en": "no longer", "lf": "no plu", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 261, "en": "actually", "lf": "en realia", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 262, "en": "by the way", "lf": "en pasa", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 263, "en": "not yet", "lf": "ancora no", "cat": "Essential 25", "page": 12, "sub": ""}, {"id": 264, "en": "instead", "lf": "en loca", "cat": "Essential 25", "page": 12, "sub": ""}];
+const $=x=>document.getElementById(x), show=(id,yes)=>$(id).classList.toggle('hidden',!yes), key='elefen-conversa-v1';
+let state={}, persisted=true;try{state=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){persisted=false}let records=state.records||{},mode='flash',deck=[],idx=0,right=0,answered=0,current=null,direction='en',graded=false,revealed=false,previous=null;
+const categories=[...new Set(DATA.map(d=>d.cat))];function opt(v,t){let o=document.createElement('option');o.value=v;o.textContent=t;return o} $('cat').append(opt('all','All sections'));categories.forEach(c=>$('cat').append(opt(c,c)));$('cat').value='Essential 25';
+function save(){try{localStorage.setItem(key,JSON.stringify({records,night:document.body.classList.contains('night')}));}catch(e){persisted=false} $('storage').textContent=persisted?'Progress is stored in this browser on this device.':'Local storage is unavailable. Progress lasts only while this page remains open.';}
+if(state.night)document.body.classList.add('night');$('theme').onclick=()=>{document.body.classList.toggle('night');save()};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const normalize=s=>s.toLowerCase().normalize('NFKC').replace(/[’‘]/g,"'").replace(/…/g,'').replace(/[.!?,;:]+$/g,'').trim().replace(/\s+/g,' ');
+const parts=s=>[s,...s.split(/\s+\/\s+/)].map(normalize);const overlaps=(a,b)=>a.some(x=>b.includes(x));
+function selected(){return DATA.filter(d=>$('cat').value==='all'||d.cat===$('cat').value)}
+function getPool(){return selected().filter(d=>$('scope').value==='all'||($('scope').value==='miss'?records[d.id]?.last===false:!records[d.id]));}
+function stats(){let all=selected(),seen=all.filter(d=>records[d.id]),known=seen.filter(d=>records[d.id].last),miss=seen.length-known.length;$('studied').textContent=seen.length+'/'+all.length;$('known').textContent=known.length;$('missed').textContent=miss;}
+function progress(){stats();$('progress').textContent=deck.length?`${Math.min(idx+1,deck.length)} / ${deck.length} cards`:'No cards';$('score').textContent=answered?`${right}/${answered} correct · ${Math.round(100*right/answered)}%`:'Session score —';$('fill').style.width=(deck.length?Math.min(100,100*answered/deck.length):0)+'%';}
+function setMode(m){
+mode=m;
+const sentencesActive=m==='sentences';
+show('sentences',sentencesActive);
+show('vocabulary',!sentencesActive);
+if(sentencesActive){
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
     return;
+}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));show('study',m!=='ref');show('reference',m==='ref');show('scopewrap',m!=='ref');show('dirwrap',m!=='ref');show('sessionbar',m!=='ref');show('restart',m!=='ref');if(m==='ref'){renderRef();stats()}else start()}
+function start(){deck=shuffle(getPool());idx=right=answered=0;render()}
+function getAnswer(d){return d[direction==='en'?'lf':'en']}
+function accepted(d){let target=getAnswer(d),prompt=d[direction],out=parts(target);for(let x of DATA){if(normalize(x[direction])===normalize(prompt))out.push(...parts(getAnswer(x)))}return [...new Set(out)]}
+function render(){current=deck[idx]||null;graded=revealed=false;previous=null;['feedback','nextrow','rate','answer','flashControls','choiceControls','typeControls'].forEach(id=>show(id,false));$('typed').value='';$('typed').disabled=false;$('check').disabled=false;$('skip').disabled=false;$('reveal').disabled=false;progress();if(!current){$('category').textContent='Session';$('source').textContent='';$('language').textContent='';$('prompt').textContent=deck.length?'Session complete!':'No matching cards';$('answer').textContent=deck.length?`${right} of ${answered} correct. Review mistakes or restart to practice again.`:'Choose another section or change the study set.';show('answer',true);$('hint').textContent='Use Shuffle / restart to begin a new session.';return}direction=$('dir').value==='mix'?(Math.random()<.5?'en':'lf'):$('dir').value;$('category').textContent=current.cat;$('source').textContent='PDF p. '+current.page;$('language').textContent=direction==='en'?'English → Elefen':'Elefen → English';$('prompt').textContent=current[direction];$('answer').textContent=getAnswer(current);$('hint').textContent=mode==='flash'?'Think of the answer before revealing it. Space reveals; 1 = review, 2 = knew it.':mode==='choice'?'Choose the best answer from the source list. Keys 1–4 also work.':'Type the equivalent from the guide. Alternate wording may be accepted manually.';if(mode==='flash'){show('flashControls',true);show('reveal',true)}else if(mode==='choice'){show('choiceControls',true);let correct=getAnswer(current),ok=accepted(current),choices=[correct];let pool=shuffle(selected()).concat(shuffle(DATA));for(let d of pool){let a=getAnswer(d);if(!overlaps(parts(a),ok)&&!choices.some(c=>overlaps(parts(c),parts(a))))choices.push(a);if(choices.length===4)break}let box=$('choiceControls');box.replaceChildren();shuffle(choices).forEach((a,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+a;b.dataset.answer=a;b.onclick=()=>grade(a===correct,a);box.append(b)})}else{show('typeControls',true)}}
+function reveal(){if(!current||revealed||graded)return;revealed=true;show('answer',true);show('reveal',false);show('rate',true)}
+function grade(ok,guess=''){if(graded||!current)return;graded=true;previous=records[current.id]?{...records[current.id]}:null;records[current.id]={last:ok,attempts:(previous?.attempts||0)+1,correct:(previous?.correct||0)+(ok?1:0)};answered++;if(ok)right++;save();progress();show('answer',true);if(mode==='flash'){show('rate',false);advance();return}if(mode==='choice'){[...$('choiceControls').children].forEach(b=>{b.disabled=true;if(b.dataset.answer===getAnswer(current))b.classList.add('good');else if(b.dataset.answer===guess)b.classList.add('bad')})}else{$('typed').disabled=true;$('check').disabled=true;$('skip').disabled=true}let feedback=$('feedback');feedback.classList.toggle('wrong',!ok);feedback.textContent=ok?'Correct!':guess?`Guide answer: ${getAnswer(current)}. Your answer: ${guess}`:`Guide answer: ${getAnswer(current)}`;show('feedback',true);show('nextrow',true);show('override',mode==='type'&&!ok&&guess.length>0)}
+function advance(){idx++;render()}
+$('reveal').onclick=reveal;$('again').onclick=()=>grade(false);$('got').onclick=()=>grade(true);$('next').onclick=advance;$('override').onclick=()=>{if(!current||!graded||records[current.id].last)return;records[current.id].last=true;records[current.id].correct++;right++;save();progress();$('feedback').classList.remove('wrong');$('feedback').textContent='Accepted by you. Marked correct for review.';show('override',false)};
+$('typeform').onsubmit=e=>{e.preventDefault();let a=$('typed').value.trim();if(a)grade(accepted(current).includes(normalize(a)),a)};$('skip').onclick=()=>grade(false);$('restart').onclick=start;$('reset').onclick=()=>{if(confirm('Clear all saved study progress on this device?')){records={};save();mode==='ref'?stats():start()}};
+function renderRef(){let q=normalize($('search').value),list=selected().filter(d=>!q||normalize(d.en+' '+d.lf+' '+d.cat).includes(q));$('entries').replaceChildren();$('refcount').textContent=list.length+' entries';for(let d of list){let row=document.createElement('div');row.className='entry';let a=document.createElement('span'),b=document.createElement('b'),small=document.createElement('small');a.textContent=d.en;small.textContent=d.cat+' · p. '+d.page;a.append(small);b.textContent=d.lf;row.append(a,b);$('entries').append(row)}}
+$('search').oninput=renderRef;['cat','dir','scope'].forEach(id=>$(id).onchange=()=>mode==='ref'?(renderRef(),stats()):start());document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));document.addEventListener('keydown',e=>{if(e.target.closest('input,select,button,textarea')||mode==='ref'||mode==='sentences'||!current)return;if(mode==='flash'){if(e.code==='Space'){e.preventDefault();reveal()}else if(revealed&&!graded&&e.key==='1')grade(false);else if(revealed&&!graded&&e.key==='2')grade(true)}else if(mode==='choice'&&!graded&&/^[1-4]$/.test(e.key))$('choiceControls').children[Number(e.key)-1]?.click();else if(graded&&e.key==='Enter')advance()});save();start();
+</script><script>
+const examples=[
+  {
+    "source": "10",
+    "en": "Do you want coffee or tea?",
+    "lf": "Tu desira cafe o te?",
+    "word": "o",
+    "others": [
+      "e",
+      "ma",
+      "con"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "You are very old and wise.",
+    "lf": "Tu es multe vea e saja.",
+    "word": "multe",
+    "others": [
+      "poca",
+      "tro",
+      "min"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "He worked before and after his vacation.",
+    "lf": "El ia labora ante e pos sua vacanse.",
+    "word": "ante",
+    "others": [
+      "tra",
+      "pos",
+      "sin"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "Her birthday is in March or April.",
+    "lf": "Sua aniversario es en marto o april.",
+    "word": "o",
+    "others": [
+      "e",
+      "ma",
+      "asta"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I think, therefore I am.",
+    "lf": "Me pensa, donce me esiste.",
+    "word": "donce",
+    "others": [
+      "car",
+      "ma",
+      "si"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "We don’t have a map, so we’re lost.",
+    "lf": "Nos no ave un mapa, donce nos es perdeda.",
+    "word": "donce",
+    "others": [
+      "si",
+      "ma",
+      "ante"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I sleep when I can.",
+    "lf": "Me dormi cuando me pote.",
+    "word": "cuando",
+    "others": [
+      "do",
+      "car",
+      "como"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "We speak the way we think.",
+    "lf": "Nos parla como nos pensa.",
+    "word": "como",
+    "others": [
+      "si",
+      "cuando",
+      "do"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "We live where the two rivers meet.",
+    "lf": "Nos abita do la du rios encontra.",
+    "word": "do",
+    "others": [
+      "cuando",
+      "si",
+      "car"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I think you need a vacation.",
+    "lf": "Me pensa ce tu nesesa un vacanse.",
+    "word": "ce",
+    "others": [
+      "do",
+      "si",
+      "car"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I don’t know whether he’ll come.",
+    "lf": "Me no sabe esce el va veni.",
+    "word": "esce",
+    "others": [
+      "cuando",
+      "perce",
+      "do"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I’m glad you succeeded.",
+    "lf": "Me es felis ce tu ia susede.",
+    "word": "ia",
+    "others": [
+      "va",
+      "ta",
+      "no"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I will come if you call.",
+    "lf": "Me va veni si tu clama.",
+    "word": "si",
+    "others": [
+      "car",
+      "ante",
+      "ma"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "I work so my children can eat.",
+    "lf": "Me labora afin mea enfantes pote come.",
+    "word": "afin",
+    "others": [
+      "si",
+      "ma",
+      "cuando"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "It’s hot because the sun is shining.",
+    "lf": "Lo es calda car la sol brilia.",
+    "word": "car",
+    "others": [
+      "si",
+      "ma",
+      "donce"
+    ]
+  },
+  {
+    "source": "10",
+    "en": "This is more work than I expected.",
+    "lf": "Esta es plu labora ca me ia espeta.",
+    "word": "plu",
+    "others": [
+      "min",
+      "tanta",
+      "poca"
+    ]
+  },
+  {
+    "source": "09",
+    "en": "We work for money.",
+    "lf": "Nos labora per mone.",
+    "word": "per",
+    "others": [
+      "sin",
+      "con",
+      "de"
+    ]
+  },
+  {
+    "source": "09",
+    "en": "I’m traveling to see the world.",
+    "lf": "Me viaja per vide la mundo.",
+    "word": "per",
+    "others": [
+      "sin",
+      "pos",
+      "ante"
+    ]
+  },
+  {
+    "source": "09",
+    "en": "She wrote the book for her mother.",
+    "lf": "El ia scrive la libro per sua madre.",
+    "word": "per",
+    "others": [
+      "con",
+      "de",
+      "sin"
+    ]
+  },
+  {
+    "source": "09",
+    "en": "You paid too much for that computer.",
+    "lf": "Tu ia paia tro per acel computador.",
+    "word": "tro",
+    "others": [
+      "poca",
+      "min",
+      "ance"
+    ]
+  },
+  {
+    "source": "08",
+    "en": "I hope to arrive before you leave.",
+    "lf": "Me espera ariva ante tua parti.",
+    "word": "ante",
+    "others": [
+      "pos",
+      "sin",
+      "tra"
+    ]
+  },
+  {
+    "source": "08",
+    "en": "People can never spell my name correctly.",
+    "lf": "On pote nunca spele coreta mea nom.",
+    "word": "nunca",
+    "others": [
+      "sempre",
+      "ja",
+      "ance"
+    ]
+  },
+  {
+    "source": "05",
+    "en": "You should repeat the verb.",
+    "lf": "On debe repete la verbo.",
+    "word": "debe",
+    "others": [
+      "pote",
+      "vole",
+      "va"
+    ]
+  },
+  {
+    "source": "05",
+    "en": "It’s also bigger than mine.",
+    "lf": "Lo es ance plu grande ca la mea.",
+    "word": "ance",
+    "others": [
+      "nunca",
+      "sempre",
+      "ja"
+    ]
   }
+];
+let round, position, misses, submitted;
+const exercise = $('exercise');
+const options = $('sentenceOptions');
+const assembly = $('assembly');
 
-  direction = $("dir").value === "mix"
-    ? (Math.random()<.5 ? "en" : "lf")
-    : $("dir").value;
+function beginRound(items = examples) {
+    round = shuffle(items);
+    misses = [];
+    position = 0;
+    drawSentence();
+}
 
-  $("category").textContent = current.cat;
-  $("source").textContent = "PDF p. "+current.page;
+function updateScore() {
+    const count = position + Number(submitted);
+    $('counter').textContent = count + ' / ' + round.length + ' answered';
+    $('result').textContent = (count - misses.length) + ' correct';
+    $('sentenceFill').style.width = 100 * count / round.length + '%';
+    $('retry').disabled = !misses.length;
+}
 
-  $("language").textContent = direction === "en"
-    ? "English → Elefen"
-    : "Elefen → English";
+function addTile(container, text, action) {
+    const button = document.createElement('button');
+    button.textContent = text;
+    button.onclick = () => action(button);
+    container.append(button);
+}
 
-  $("prompt").textContent = current[direction];
-  $("answer").textContent = getAnswer(current);
+function moveTile(button) {
+    if (submitted) return;
+    const selected = button.parentNode === assembly;
+    (selected ? options : assembly).append(button);
+    button.title = selected ? 'Add word' : 'Return word';
+    $('checkWords').disabled = options.children.length > 0;
+    $('clearWords').disabled = !assembly.children.length;
+}
 
-  if(mode === "flash") {
-    $("hint").textContent =
-      "Think of the answer before revealing it.";
-    show("flashControls",true);
-    show("reveal",true);
-
-  } else if(mode === "choice") {
-
-    $("hint").textContent =
-      "Choose the best answer from the vocabulary guide.";
-
-    show("choiceControls",true);
-
-    const correct = getAnswer(current);
-    const ok = accepted(current);
-    const choices = [correct];
-    const pool = shuffle(selected()).concat(shuffle(DATA));
-
-    for(const d of pool) {
-      const a = getAnswer(d);
-
-      if(
-        !overlaps(parts(a),ok) &&
-        !choices.some(c => overlaps(parts(c),parts(a)))
-      ) {
-        choices.push(a);
-      }
-
-      if(choices.length === 4) break;
+function drawSentence() {
+    submitted = false;
+    updateScore();
+    const item = round[position];
+    const building = exercise.value === 'build';
+    const gap = exercise.value === 'gap';
+    options.replaceChildren();
+    assembly.replaceChildren();
+    $('credit').replaceChildren();
+    for (const id of ['sentenceFeedback','acceptOrder','continueSentence']) show(id,false);
+    show('assembly',building && item);
+    show('buildActions',building && item);
+    show('blank',gap && item);
+    if (!item) {
+        $('task').textContent = 'Round complete';
+        $('english').textContent = (round.length - misses.length) + ' of ' + round.length + ' correct';
+        $('credit').textContent = misses.length ? 'Review mistakes to try the missed sentences again.' : 'Every sentence correct!';
+        return;
     }
-
-    const box = $("choiceControls");
-    box.replaceChildren();
-
-    shuffle(choices).forEach((a,i) => {
-      const b = document.createElement("button");
-      b.textContent = (i+1)+". "+a;
-      b.dataset.answer = a;
-      b.onclick = () => grade(a === correct,a);
-      box.append(b);
-    });
-
-  } else {
-    $("hint").textContent =
-      "Type your answer. Valid alternatives can be accepted manually.";
-
-    show("typeControls",true);
-  }
+    $('english').textContent = item.en;
+    options.classList.toggle('full', exercise.value === 'translate');
+    if (building) {
+        $('task').textContent = 'Build in Elefen · Tap a word to add or return it';
+        $('checkWords').disabled = $('clearWords').disabled = true;
+        const words = item.lf.toLowerCase().replace(/[.,?]/g,'').split(' ');
+        const tiles = shuffle(words);
+        if (tiles.join(' ') === words.join(' ')) tiles.push(tiles.shift());
+        for (const word of tiles) addTile(options,word,moveTile);
+        return;
+    }
+    $('task').textContent = gap ? 'Choose the missing word' : 'Choose the Elefen translation';
+    const target = ' ' + item.word + ' ';
+    $('blank').textContent = item.lf.replace(target,' _____ ');
+    for (const word of shuffle([item.word,...item.others])) {
+        const correct = word === item.word;
+        const label = gap ? word : item.lf.replace(target,' ' + word + ' ');
+        addTile(options,label,button => {
+            button.classList.add(correct ? 'good' : 'bad');
+            finishSentence(correct);
+        });
+    }
 }
 
-function reveal() {
-  if(!current || revealed || graded) return;
-
-  revealed = true;
-
-  show("answer",true);
-  show("reveal",false);
-  show("rate",true);
+function finishSentence(correct) {
+    if (submitted) return;
+    submitted = true;
+    const item = round[position];
+    if (!correct) misses.push(item);
+    updateScore();
+    for (const button of [...options.children,...assembly.children]) {
+        button.disabled = true;
+        if ([item.lf,item.word].includes(button.textContent)) button.classList.add('good');
+    }
+    show('buildActions',false);
+    show('acceptOrder',!correct && exercise.value === 'build');
+    show('sentenceFeedback',true);
+    $('sentenceFeedback').classList.toggle('wrong',!correct);
+    $('sentenceFeedback').textContent = (correct ? 'Correct! ' : 'Model answer · ') + item.lf;
+    const link = document.createElement('a');
+    link.href = 'https://elefen.org/salon/gramatica/en/' + item.source + '.html';
+    link.textContent = 'Elefen grammar · ' + ({'05':'Pronouns','08':'Verbs','09':'Prepositions','10':'Conjunctions'})[item.source];
+    link.target = '_blank';
+    link.rel = 'noopener';
+    $('credit').append(link);
+    $('continueSentence').textContent = position === round.length - 1 ? 'See results' : 'Next →';
+    show('continueSentence',true);
 }
 
-function grade(ok,guess="") {
-  if(graded || !current) return;
-
-  graded = true;
-
-  const previous = records[current.id] || {};
-
-  records[current.id] = {
-    last:ok,
-    attempts:(previous.attempts || 0)+1,
-    correct:(previous.correct || 0)+(ok ? 1 : 0)
-  };
-
-  answered++;
-
-  if(ok) right++;
-
-  save();
-  progress();
-
-  show("answer",true);
-
-  if(mode === "flash") {
-    show("rate",false);
-    advance();
-    return;
-  }
-
-  if(mode === "choice") {
-    [...$("choiceControls").children].forEach(b => {
-      b.disabled = true;
-
-      if(b.dataset.answer === getAnswer(current)) {
-        b.classList.add("good");
-      } else if(b.dataset.answer === guess) {
-        b.classList.add("bad");
-      }
-    });
-
-  } else {
-    $("typed").disabled = true;
-    $("check").disabled = true;
-    $("skip").disabled = true;
-  }
-
-  const feedback = $("feedback");
-  feedback.classList.toggle("wrong",!ok);
-
-  feedback.textContent = ok
-    ? "Coreta! Correct!"
-    : guess
-      ? "Guide answer: "+getAnswer(current)+
-        ". Your answer: "+guess
-      : "Guide answer: "+getAnswer(current);
-
-  show("feedback",true);
-  show("nextrow",true);
-  show("override",mode === "type" && !ok && guess.length>0);
-}
-
-function advance() {
-  idx++;
-  render();
-}
-
-$("reveal").onclick = reveal;
-$("again").onclick = () => grade(false);
-$("got").onclick = () => grade(true);
-$("next").onclick = advance;
-
-$("override").onclick = () => {
-  if(!current || !graded || records[current.id].last) return;
-
-  records[current.id].last = true;
-  records[current.id].correct++;
-  right++;
-
-  save();
-  progress();
-
-  $("feedback").classList.remove("wrong");
-  $("feedback").textContent = "Accepted by you. Marked correct.";
-  show("override",false);
+$('clearWords').onclick = () => Array.from(assembly.children).forEach(moveTile);
+$('checkWords').onclick = () => {
+    const answer = Array.from(assembly.children,button=>button.textContent).join(' ');
+    finishSentence(answer === round[position].lf.toLowerCase().replace(/[.,?]/g,''));
 };
-
-$("typeform").onsubmit = e => {
-  e.preventDefault();
-
-  if(!current || graded) return;
-
-  const a = $("typed").value.trim();
-
-  if(a) {
-    grade(accepted(current).includes(normalize(a)),a);
-  }
+$('acceptOrder').onclick = () => {
+    if (misses.at(-1) !== round[position]) return;
+    misses.pop();
+    updateScore();
+    $('sentenceFeedback').classList.remove('wrong');
+    $('sentenceFeedback').textContent = 'Accepted by you. Model answer · ' + round[position].lf;
+    show('acceptOrder',false);
 };
-
-$("skip").onclick = () => grade(false);
-$("restart").onclick = start;
-
-$("reset").onclick = () => {
-  if(confirm("Clear all saved study progress on this device?")) {
-    records = {};
-    save();
-
-    if(mode === "ref") {
-      stats();
-    } else {
-      start();
-    }
-  }
+$('continueSentence').onclick = () => {
+    position++;
+    drawSentence();
 };
+$('retry').onclick = () => beginRound(misses);
+$('shuffleSentences').onclick = exercise.onchange = () => beginRound();
+beginRound();
 
-function renderRef() {
-  const q = normalize($("search").value);
-
-  const list = selected().filter(d =>
-    !q || normalize(d.en+" "+d.lf+" "+d.cat).includes(q)
-  );
-
-  $("entries").replaceChildren();
-  $("refcount").textContent = list.length+" entries";
-
-  for(const d of list) {
-    const row = document.createElement("div");
-    row.className = "entry";
-
-    const a = document.createElement("span");
-    const b = document.createElement("b");
-    const small = document.createElement("small");
-
-    a.textContent = d.en;
-    b.textContent = d.lf;
-    small.textContent = d.cat+" · p. "+d.page;
-
-    a.append(small);
-    row.append(a,b);
-
-    $("entries").append(row);
-  }
-}
-
-$("search").oninput = renderRef;
-
-["cat","dir","scope"].forEach(id => {
-  $(id).onchange = () => {
-    if(mode === "ref") {
-      renderRef();
-      stats();
-    } else {
-      start();
-    }
-  };
-});
-
-document.querySelectorAll("nav button").forEach(b => {
-  b.onclick = () => setMode(b.dataset.mode);
-});
-
-document.addEventListener("keydown",e => {
-  if(
-    e.target.closest("input,select,button,textarea") ||
-    mode === "ref" ||
-    !current
-  ) return;
-
-  if(mode === "flash") {
-    if(e.code === "Space") {
-      e.preventDefault();
-      reveal();
-    } else if(revealed && !graded && e.key === "1") {
-      grade(false);
-    } else if(revealed && !graded && e.key === "2") {
-      grade(true);
-    }
-  } else if(mode === "choice" && !graded && /^[1-4]$/.test(e.key)) {
-    $("choiceControls").children[Number(e.key)-1]?.click();
-  } else if(graded && e.key === "Enter") {
-    advance();
-  }
-});
-
-save();
-start();
-
-</script>
-</body>
-</html>
+</script></body></html>
